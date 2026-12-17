@@ -12,13 +12,13 @@
  * @link https://knkws.com
  */
 if (!defined('FIRMVERA_CE')) {
-    define('FIRMVERA_CE', '1.0.0');
+    define('FIRMVERA_CE', '1.0.1');
 }
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'Sync.php';
 
 final class FirmveraCe
 {
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
     const ADMIN_TTL = 7200;
 
     private static $config = null;

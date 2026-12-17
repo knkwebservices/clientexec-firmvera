@@ -514,7 +514,8 @@ class FirmveraCeSync
 
     /**
      * Find what changed since the last run. Only looks at records from the start date or
-     * already sent, so it never starts an unwanted backfill.
+     * already sent, so it never starts an unwanted backfill. Records already in the
+     * queue are left alone: one that FirmVera rejected stays failed until staff click Retry.
      */
     public function scan()
     {
@@ -590,7 +591,8 @@ class FirmveraCeSync
                 $rows = $this->all(
                     "SELECT i.id FROM invoice i
                      LEFT JOIN firmvera_map m ON m.entity = 'invoice' AND m.local_key = i.id
-                     WHERE i.status NOT IN (?, ?) AND i.id > ? AND m.id IS NULL
+                     LEFT JOIN firmvera_queue q ON q.entity = 'invoice' AND q.local_key = i.id
+                     WHERE i.status NOT IN (?, ?) AND i.id > ? AND m.id IS NULL AND q.id IS NULL
                      LIMIT 500",
                     [self::INV_DRAFT, self::INV_VOID, $this->startInvoiceId()]
                 );
@@ -602,7 +604,8 @@ class FirmveraCeSync
                 $rows = $this->all(
                     "SELECT i.id FROM invoice i
                      INNER JOIN firmvera_map m ON m.entity = 'invoice' AND m.local_key = i.id
-                     WHERE i.status = ? AND m.remote_state = 'issued'",
+                     LEFT JOIN firmvera_queue q ON q.entity = 'invoice' AND q.local_key = i.id
+                     WHERE i.status = ? AND m.remote_state = 'issued' AND q.id IS NULL",
                     [self::INV_VOID]
                 );
                 foreach ($rows as $r) {
@@ -616,7 +619,8 @@ class FirmveraCeSync
                     "SELECT t.id, t.action FROM invoicetransaction t
                      INNER JOIN firmvera_map inv ON inv.entity = 'invoice' AND inv.local_key = t.invoiceid AND inv.remote_state = 'issued'
                      LEFT JOIN firmvera_map pm ON pm.entity IN ('payment','refund') AND pm.local_key = t.id
-                     WHERE t.accepted = 1 AND t.amount > 0 AND pm.id IS NULL
+                     LEFT JOIN firmvera_queue q ON q.entity IN ('payment','refund') AND q.local_key = t.id
+                     WHERE t.accepted = 1 AND t.amount > 0 AND pm.id IS NULL AND q.id IS NULL
                      LIMIT 500"
                 );
                 foreach ($rows as $r) {
@@ -629,7 +633,9 @@ class FirmveraCeSync
                      INNER JOIN firmvera_map m ON m.entity = 'invoice' AND m.local_key = i.id AND m.remote_state = 'issued'
                      LEFT JOIN firmvera_map pm ON pm.entity = 'payment' AND pm.local_key = CONCAT('inv', i.id)
                      LEFT JOIN firmvera_map rm ON rm.entity = 'refund' AND rm.local_key = CONCAT('inv', i.id)
-                     WHERE (i.status = ? AND pm.id IS NULL) OR (i.status = ? AND rm.id IS NULL)
+                     LEFT JOIN firmvera_queue pq ON pq.entity = 'payment' AND pq.local_key = CONCAT('inv', i.id)
+                     LEFT JOIN firmvera_queue rq ON rq.entity = 'refund' AND rq.local_key = CONCAT('inv', i.id)
+                     WHERE (i.status = ? AND pm.id IS NULL AND pq.id IS NULL) OR (i.status = ? AND rm.id IS NULL AND rq.id IS NULL)
                      LIMIT 500",
                     [self::INV_PAID, self::INV_REFUNDED]
                 );

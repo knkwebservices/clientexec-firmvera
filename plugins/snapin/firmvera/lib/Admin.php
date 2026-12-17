@@ -302,7 +302,7 @@ final class FirmveraCeAdmin
     <?php endif; ?>
 </div>
 
-<p class="fv-hint">FirmVera for Clientexec 1.0.0 · Built by <a href="https://knkws.com" target="_blank" rel="noopener">K &amp; K Web Services</a></p>
+<p class="fv-hint">FirmVera for Clientexec 1.0.1 · Built by <a href="https://knkws.com" target="_blank" rel="noopener">K &amp; K Web Services</a></p>
 </div>
 <?php
         return '<div style="padding:16px">' . ob_get_clean() . '</div>';

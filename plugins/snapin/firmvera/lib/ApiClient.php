@@ -9,7 +9,7 @@ defined('FIRMVERA_CE') or exit('Direct access not allowed');
  */
 class FirmveraCeApiClient
 {
-    const USER_AGENT = 'FirmVera-Clientexec/1.0.0';
+    const USER_AGENT = 'FirmVera-Clientexec/1.0.1';
 
     private $host;
     private $key;
